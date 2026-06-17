@@ -7,3 +7,8 @@ dist/
 coverage/
 target/
 Cargo.lock
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

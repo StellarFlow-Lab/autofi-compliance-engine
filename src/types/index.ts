@@ -1,3 +1,6 @@
+/**
+ * Payload received from autofi-reward-router
+ */
 export interface CoreWalletPayload {
   developerAddress: string;
   grossPayoutAmount: string;
@@ -5,6 +8,9 @@ export interface CoreWalletPayload {
   currencySymbol: string;
 }
 
+/**
+ * Escrow record stored on-chain
+ */
 export interface EscrowRecord {
   developer: string;
   amountEscrowed: string;
@@ -12,6 +18,9 @@ export interface EscrowRecord {
   timestamp: number;
 }
 
+/**
+ * Cryptographically signed compliance statement
+ */
 export interface ComplianceStatement {
   issuanceTimestamp: number;
   issuer: string;
@@ -19,4 +28,14 @@ export interface ComplianceStatement {
   withheldQuantum: string;
   denominatedAsset: string;
   regulatoryStatus: string;
+}
+
+/**
+ * Tax off-ramp configuration
+ */
+export interface TaxOffRampConfig {
+  authority: string;
+  fiatAnchor: string;
+  region: string;
+  supportedCurrencies: string[];
 }
