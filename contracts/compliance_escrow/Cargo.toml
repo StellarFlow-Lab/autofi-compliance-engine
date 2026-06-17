@@ -1,0 +1,15 @@
+[package]
+name = "compliance_escrow"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+soroban-sdk = "21.4"
+soroban-sdk-macros = "21.4"
+
+[lib]
+crate-type = ["cdylib"]
+
+[[bin]]
+name = "compliance_escrow"
+path = "src/lib.rs"
