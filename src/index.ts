@@ -2,21 +2,24 @@ import { CoreWalletPayload } from '../types';
 import { generateSignedStatement } from '../services/statementGen';
 import { TaxOffRampService } from '../services/taxOffRamp';
 import { routerConfig } from './config/router.config';
+import { validateCoreWalletPayload } from './utils/validators';
+import { createLogger } from './utils/logger';
+
+const logger = createLogger('ComplianceEngine');
 
 export async function handleComplianceIngestion(payload: CoreWalletPayload): Promise<void> {
   // Validate payload
-  if (!payload.developerAddress || parseFloat(payload.grossPayoutAmount) < 0) {
-    throw new Error('Invalid payload: missing or invalid fields');
-  }
+  validateCoreWalletPayload(payload);
 
   const gross = parseFloat(payload.grossPayoutAmount);
   const taxWithheld = (gross * payload.withholdingPct) / 100;
   const netTakeHome = gross - taxWithheld;
 
-  console.log(`📊 Processing Compliance Rules for ${payload.developerAddress}:`);
-  console.log(`   [Gross Income]: ${gross} ${payload.currencySymbol}`);
-  console.log(`   [Tax Allocation Escrowed]: ${taxWithheld} ${payload.currencySymbol}`);
-  console.log(`   [Net Liquid Dispatched]: ${netTakeHome} ${payload.currencySymbol}`);
+  logger.info('Processing compliance ingestion', {
+    developer: payload.developerAddress,
+    gross,
+    withholdingPct: payload.withholdingPct,
+  });
 
   const documentHash = await generateSignedStatement(
     payload.developerAddress,
@@ -24,7 +27,10 @@ export async function handleComplianceIngestion(payload: CoreWalletPayload): Pro
     payload.currencySymbol
   );
 
-  console.log(`📝 Cryptographic Tax Audit Receipt created. Hash: ${documentHash}`);
+  logger.info('Compliance processed successfully', {
+    developer: payload.developerAddress,
+    documentHash,
+  });
 }
 
 export async function initializeOffRamp(region: string): Promise<TaxOffRampService> {
